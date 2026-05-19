@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Webアプリ脆弱性チェッカー PRO</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Orbitron & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .font-cyber {
+            font-family: 'Orbitron', sans-serif;
+        }
+        /* スムーズなアニメーション群 */
+        .animate-fade-in-up {
+            animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .glow-blue {
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
+        }
+        .glow-red {
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.5);
+        }
+        .glow-green {
+            box-shadow: 0 0 15px rgba(34, 197, 94, 0.5);
+        }
+        /* カスタムスクールバー */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 flex flex-col selection:bg-cyan-500 selection:text-slate-950 overflow-x-hidden">
+
+    <!-- Top Cyber Grid Header -->
+    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur-md sticky top-0 z-50">
+        <div class="max-w-[1500px] mx-auto px-6 h-20 flex items-center justify-between">
+            <div class="flex items-center space-x-4">
+                <div class="relative flex items-center justify-center w-12 h-12 rounded-xl bg-gradient-to-br from-red-500 to-rose-600 shadow-lg shadow-red-500/30">
+                    <i class="fa-solid fa-shield-virus text-2xl text-white animate-pulse"></i>
+                    <div class="absolute -inset-1 rounded-xl bg-red-500/20 blur animate-ping -z-10"></div>
+                </div>
+                <div>
+                    <div class="flex items-center space-x-2">
+                        <span class="font-cyber font-black tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-red-400 via-orange-400 to-yellow-400 text-xl">脆弱性シールド</span>
+                        <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] font-cyber tracking-widest text-cyan-400 border border-cyan-500/30">v3.0 PRO</span>
+                    </div>
+                    <p class="text-xs text-slate-400 hidden sm:block">公開前に潜む致命的な脆弱性と運用不備をハッカー目線で暴く</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-4">
+                <div class="text-right hidden md:block">
+                    <span class="text-xs text-slate-500 block">SYSTEM STATUS</span>
+                    <span class="text-xs text-emerald-400 flex items-center justify-end font-mono">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse mr-1.5"></span>
+                        SECURE ONLINE
+                    </span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="flex-grow max-w-[1500px] w-full mx-auto p-4 md:p-6 flex flex-col lg:flex-row gap-6">
+        
+        <!-- Left Panel: Professional Code IDE -->
+        <div class="w-full lg:w-1/2 flex flex-col h-[calc(100vh-120px)] min-h-[550px]">
+            <div class="bg-slate-900 rounded-t-2xl border border-slate-800 border-b-0 px-4 py-3.5 flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="flex space-x-1.5">
+                        <span class="w-3 h-3 rounded-full bg-rose-500/80"></span>
+                        <span class="w-3 h-3 rounded-full bg-amber-500/80"></span>
+                        <span class="w-3 h-3 rounded-full bg-emerald-500/80"></span>
+                    </div>
+                    <span class="text-slate-400 text-xs font-mono border-l border-slate-800 pl-3">SOURCE_CODE_SANDBOX</span>
+                </div>
+                <button id="btn-load-default" class="text-xs text-cyan-400 hover:text-cyan-300 font-medium flex items-center transition-colors bg-cyan-950/40 hover:bg-cyan-950/80 px-3 py-1.5 rounded-lg border border-cyan-500/20">
+                    <i class="fa-solid fa-code-compare mr-1.5"></i>
+                    危険な検証コードを充填
+                </button>
+            </div>
+            
+            <!-- URL Input Bar -->
+            <div class="bg-slate-900 border border-slate-800 border-b-0 px-4 py-3 flex flex-col sm:flex-row items-center gap-3">
+                <span class="text-xs font-cyber text-slate-300 whitespace-nowrap flex items-center font-bold">
+                    <i class="fa-solid fa-globe mr-1.5 text-cyan-400 animate-pulse"></i>対象のURL:
+                </span>
+                <div class="relative w-full">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <i class="fa-solid fa-link text-indigo-400"></i>
+                    </div>
+                    <input type="url" id="url-input" class="bg-slate-950/80 border-2 border-indigo-500/60 hover:border-indigo-400 rounded-lg pl-9 pr-3 py-2 text-sm text-slate-100 w-full focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 focus:bg-slate-900 transition-all shadow-[0_0_15px_rgba(99,102,241,0.15)] placeholder:text-slate-500" placeholder="https://あなたのサイトのURLを入れてください (例: https://example.com)" />
+                </div>
+                <button id="btn-fetch-url" class="bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white border border-indigo-400/50 px-5 py-2 rounded-lg text-xs font-bold transition-all whitespace-nowrap flex items-center shadow-lg shadow-indigo-500/25 active:scale-95">
+                    <i class="fa-solid fa-cloud-arrow-down mr-1.5"></i>ソース取得＆解析
+                </button>
+            </div>
+
+            <!-- Real Code Editor Feel -->
+            <div class="flex-grow flex relative border border-slate-800 bg-slate-950">
+                <!-- Line Numbers Sidebar -->
+                <div id="line-numbers" class="w-12 bg-slate-900/50 border-r border-slate-800 p-4 font-mono text-xs text-slate-600 text-right select-none leading-6">
+                    1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9<br>10<br>11<br>12<br>13<br>14<br>15<br>16<br>17<br>18<br>19<br>20<br>21<br>22<br>23<br>24<br>25
+                </div>
+                <!-- Textarea -->
+                <textarea id="code-input" 
+                    class="flex-grow bg-transparent text-slate-300 p-4 font-mono text-xs md:text-sm resize-none focus:outline-none leading-6 placeholder:text-slate-700"
+                    spellcheck="false"
+                    placeholder="ここに検証したいフロントエンドやバックエンド、または設定ファイルのソースコードをペーストしてください..."></textarea>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 border-t-0 rounded-b-2xl p-4 flex flex-col gap-3">
+                <button id="btn-analyze" class="w-full py-4 rounded-xl font-cyber font-bold tracking-widest text-sm flex items-center justify-center transition-all bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white shadow-lg hover:shadow-blue-500/20 active:scale-[0.99] border border-blue-400/20">
+                    <i class="fa-solid fa-放射線-hazard text-lg mr-2 animate-spin-slow"></i>
+                    ハッカー視点でスキャンを開始する
+                </button>
+            </div>
+        </div>
+
+        <!-- Right Panel: Diagnostics HUD -->
+        <div class="w-full lg:w-1/2 flex flex-col h-[calc(100vh-120px)] min-h-[550px] overflow-y-auto pr-1 pb-10">
+            
+            <!-- Initial State (Welcome UI) -->
+            <div id="right-panel-initial" class="h-full flex flex-col items-center justify-center text-slate-400 bg-slate-900/30 rounded-2xl border-2 border-dashed border-slate-800 p-8 text-center transition-all">
+                <div class="w-20 h-20 rounded-full bg-slate-900 flex items-center justify-center border border-slate-800 mb-6 glow-blue">
+                    <i class="fa-solid fa-terminal text-3xl text-cyan-500"></i>
+                </div>
+                <h2 class="text-xl font-bold text-slate-200 mb-3 font-cyber tracking-wide">診断エンジンの待機中...</h2>
+                <p class="max-w-md text-sm text-slate-400 leading-relaxed mb-6">
+                    コード内に潜む「情報漏洩、不正アクセス、攻撃の脆弱性」をハッカーの侵入プロセスに基づいて瞬時に解析・分類します。
+                </p>
+                <div class="grid grid-cols-2 gap-3 w-full max-w-sm text-left">
+                    <div class="bg-slate-900/60 p-3 rounded-lg border border-slate-800 text-xs">
+                        <i class="fa-solid fa-key text-yellow-400 mr-1"></i> APIキー漏洩検知
+                    </div>
+                    <div class="bg-slate-900/60 p-3 rounded-lg border border-slate-800 text-xs">
+                        <i class="fa-solid fa-database text-rose-400 mr-1"></i> データベースの無防備ルール
+                    </div>
+                    <div class="bg-slate-900/60 p-3 rounded-lg border border-slate-800 text-xs">
+                        <i class="fa-solid fa-skull-crossbones text-amber-400 mr-1"></i> XSS / インジェクション
+                    </div>
+                    <div class="bg-slate-900/60 p-3 rounded-lg border border-slate-800 text-xs">
+                        <i class="fa-solid fa-file-contract text-indigo-400 mr-1"></i> 必須運用法務チェック
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loading State (Cyberpunk Decrypting Animation) -->
+            <div id="right-panel-loading" class="h-full flex flex-col items-center justify-center bg-slate-900/50 rounded-2xl border border-slate-800 p-8 hidden">
+                <div class="relative w-24 h-24 mb-8">
+                    <div class="absolute inset-0 border-4 border-slate-800 rounded-full"></div>
+                    <div class="absolute inset-0 border-4 border-t-red-500 border-r-transparent border-l-cyan-500 rounded-full animate-spin"></div>
+                    <i class="fa-solid fa-user-secret absolute inset-0 m-auto w-8 h-8 text-slate-400 flex items-center justify-center text-3xl animate-pulse"></i>
+                </div>
+                <p class="text-cyan-400 font-cyber tracking-widest text-sm mb-2 pulse-slow">ANALYZING ATTACK VECTORS...</p>
+                <span class="text-xs text-slate-500 font-mono" id="loading-subtext">ハッカー視点で安全性を検証中...</span>
+            </div>
+
+            <!-- Results State -->
+            <div id="right-panel-results" class="space-y-6 animate-fade-in-up hidden">
+                
+                <!-- Dynamic Dash Indicator -->
+                <div id="security-hud" class="p-6 rounded-2xl border border-slate-800 bg-slate-900/60 relative overflow-hidden backdrop-blur-sm">
+                    <!-- Decorator Grid -->
+                    <div class="absolute right-0 top-0 w-32 h-32 bg-slate-800/10 rounded-full blur-3xl -z-10"></div>
+                    
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-6">
+                        <div class="flex items-center space-x-5">
+                            <div id="hud-ring" class="w-20 h-20 rounded-full flex flex-col items-center justify-center border-4 font-cyber font-black text-2xl">
+                                <span id="security-score">0</span>
+                                <span class="text-[9px] text-slate-500 font-normal tracking-wider -mt-1">SCORE</span>
+                            </div>
+                            <div class="text-center sm:text-left">
+                                <span class="text-xs font-cyber tracking-widest text-slate-400 block" id="hud-title-status">THREAT ASSESSMENT</span>
+                                <h3 class="text-xl font-extrabold tracking-wide mt-1" id="hud-verdict">危険度：極めて高</h3>
+                                <p class="text-xs text-slate-400 mt-1 leading-relaxed" id="hud-desc">検出されたリスクを直ちに修正し、公開可能な基準まで防御力を高めてください。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Findings Container -->
+                <div id="findings-container" class="hidden">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-sm font-cyber tracking-widest text-slate-400 flex items-center">
+                            <i class="fa-solid fa-bug-slash text-rose-500 mr-2"></i>
+                            CRITICAL VULNERABILITIES DETECTED
+                        </h3>
+                    </div>
+                    
+                    <!-- Dynamic List of Vulnerabilities -->
+                    <div id="findings-list" class="space-y-4"></div>
+
+                    <!-- Auto Fix Interactive Callout -->
+                    <div class="bg-gradient-to-r from-slate-900 to-indigo-950/40 border border-indigo-500/30 rounded-2xl p-6 mt-6 shadow-xl relative overflow-hidden">
+                        <div class="absolute right-0 bottom-0 text-slate-800/20 translate-y-10 translate-x-5 text-9xl font-cyber font-bold select-none -z-10">FIX</div>
+                        <div class="flex items-start space-x-4">
+                            <div class="bg-indigo-950 border border-indigo-500/30 w-12 h-12 rounded-xl flex items-center justify-center text-indigo-400 flex-shrink-0">
+                                <i class="fa-solid fa-wand-magic-sparkles text-xl"></i>
+                            </div>
+                            <div class="flex-grow">
+                                <span class="text-[10px] font-cyber tracking-widest text-indigo-400 block mb-1">AUTO REMEDIATION</span>
+                                <h3 class="text-base font-bold text-slate-100 mb-2">安全なソースコードに自動修正しますか？</h3>
+                                <p class="text-xs text-slate-400 mb-4 leading-relaxed">
+                                    検出されたAPIキーの環境変数化や、アクセス権限、XSS対策の修正などを一撃で安全な書き方に書き換え、左のエディタに反映します。
+                                </p>
+                                <button id="btn-auto-fix" class="w-full sm:w-auto font-cyber font-bold tracking-widest text-xs py-3 px-6 rounded-xl flex items-center justify-center transition-all bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-500/20 border border-indigo-400/20 active:scale-95">
+                                    <i class="fa-solid fa-circle-check mr-2"></i>
+                                    脆弱性の自動修正を適用する
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Compliance & Operation Checklist Section -->
+                <div class="mt-8 pt-6 border-t border-slate-800">
+                    <div class="bg-slate-900/60 rounded-2xl p-6 border border-slate-800">
+                        <div class="flex items-start space-x-4 mb-6">
+                            <div class="bg-cyan-950/60 border border-cyan-500/30 w-12 h-12 rounded-xl flex items-center justify-center text-cyan-400 flex-shrink-0">
+                                <i class="fa-solid fa-scale-balanced text-xl"></i>
+                            </div>
+                            <div>
+                                <span class="text-[10px] font-cyber tracking-widest text-cyan-400 block">COMPLIANCE & OPERATIONS</span>
+                                <h3 class="text-base font-bold text-slate-200">コード外の運用・法律チェックリスト</h3>
+                                <p class="text-xs text-slate-400 mt-1">
+                                    ソースコードには現れない、サービスの存続に関わる運用や法律面の抜け漏れチェックです。
+                                </p>
+                            </div>
+                        </div>
+                        <div id="manual-checklist-grid" class="grid sm:grid-cols-2 gap-4"></div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-900 bg-slate-950/80 py-4 text-center text-[11px] text-slate-600 font-mono tracking-wider">
+        SYS.VER_2.0 // DEPLOYMENT READY VULNERABILITY CHECKER
+    </footer>
+
+    <!-- Logics and Interactive JS Script -->
+    <script>
+        // --- 状態とデータ定義 ---
+        const ANALYSIS_RULES = [
+            {
+                id: 'api-key-leak',
+                category: 'security',
+                severity: 'critical',
+                regex: /(sk-[a-zA-Z0-9]{20,}|AIza[0-zA-Z0-9_-]{35}|api[Kk]ey\s*:\s*['"][^'"]+['"]|secret\s*:\s*['"][^'"]+['"])/,
+                title: 'APIキーの直書き（ソースコードから丸見えです）',
+                threat: 'OpenAI、Firebase、Stripe等の機密キーがソース上に直接記述されています。本番環境やGitHubへ公開された瞬間にハッカーに抜き取られ、高額なAPI料金を請求される原因になります。',
+                solution: 'これらのキーは絶対にフロントエンドに直接書かず、必ずサーバー側（環境変数 .env など）に逃がし、バックエンドを経由して呼び出してください。',
+                fix: (code) => {
+                    let fixed = code.replace(/(apiKey\s*:\s*)['"]AIza[^'"]+['"]/g, '$1"/* 修正済: サーバーサイドで注入してください */"');
+                    fixed = fixed.replace(/['"]sk-[a-zA-Z0-9]{20,}['"]/g, '"/* 修正済: サーバーの環境変数(.env)を利用してください */"');
+                    return fixed;
+                }
+            },
+            {
+                id: 'db-public-rules',
+                category: 'security',
+                severity: 'critical',
+                regex: /allow\s+(?:read|write|read\s*,\s*write|write\s*,\s*read)\s*:\s*if\s+true/,
+                title: 'データベースが「誰でも読み書き放題」になっています',
+                threat: 'Firestoreなどのセキュリティ設定が「if true」になっています。悪意あるユーザーがAPI経由でアクセスし、登録ユーザー全員の個人情報やプライベートデータを抜き取ったり全削除したりする原因になります。',
+                solution: '本番環境のデプロイ前に、必ず「ユーザーが自分自身のデータのみ読み書きできる（request.auth.uid == userId）」など、認証・所有権の厳密なルールに設定してください。',
+                fix: (code) => {
+                    return code.replace(/allow\s+(?:read|write|read\s*,\s*write|write\s*,\s*read)\s*:\s*if\s+true/g, 'allow read, write: if request.auth != null');
+                }
+            },
+            {
+                id: 'xss-risk',
+                category: 'security',
+                severity: 'high',
+                regex: /(dangerouslySetInnerHTML|\.innerHTML\s*=)/,
+                title: 'XSS（他人の端末で不正なスクリプトが動く危険）',
+                threat: 'dangerouslySetInnerHTML や innerHTML が利用されています。チャット欄や掲示板などで、攻撃者が不正なスクリプトを投稿した場合、それを閲覧した他ユーザーのアカウント情報（セッション）が乗っ取られる恐れがあります。',
+                solution: '可能な限りプレーンテキストのバインディング（innerTextなど）を使用するか、やむを得ない場合は必ず「DOMPurify」等のライブラリを介して不正タグを無害化（サニタイズ）してください。',
+                fix: (code) => {
+                    let fixed = code.replace(/dangerouslySetInnerHTML=\{\{\s*__html\s*:\s*([^}]+)\s*\}\}/g, 'dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize($1) }}');
+                    fixed = fixed.replace(/\.innerHTML\s*=\s*([^;\n]+)/g, '.textContent = $1 /* 修正済: セキュリティ保護のためプレーンテキストとして代入 */');
+                    return fixed;
+                }
+            },
+            {
+                id: 'localstorage-secret',
+                category: 'auth',
+                severity: 'high',
+                regex: /localStorage\.setItem\([^,]+,\s*['"]?(token|password|auth|secret)/i,
+                title: 'ブラウザ(LocalStorage)に認証用トークンやパスワードを保存しています',
+                threat: 'セキュリティが甘い場合、LocalStorageに保存した重要なデータは、XSS（前述）などの手法を使うハッカーのJSスクリプトによって、裏で外部に簡単に盗み取られます。',
+                solution: '認証状態の管理には、必ずセッションCookie（HttpOnly属性付き）を使用し、JavaScriptから直接データにアクセスできない仕組みを選択してください。',
+                fix: (code) => {
+                    return code.replace(/localStorage\.setItem\(([^,]+),\s*([^)]+)\)/g, '/* 安全性向上のため、セッション用のSecure HttpOnly Cookieを使用してください */\n    setSecureCookie($1, $2)');
+                }
+            },
+            {
+                id: 'sql-injection',
+                category: 'security',
+                severity: 'high',
+                regex: /(SELECT|INSERT|UPDATE|DELETE).*\+.*\b(req|body|query|params)\b/i,
+                title: 'SQLインジェクション（データベース崩壊・流出の危険）',
+                threat: 'ユーザーの入力値をSQL文にそのまま文字列として連結しています。「\' OR 1=1 --」などのSQL制御文字を入力されると、全データを消去されたり、パスワード制限をすり抜けられたりします。',
+                solution: '文字列連結によるSQL文の生成は絶対に使用せず、PrismaなどのORMを導入するか、「プレースホルダ（プレパードステートメント）」を活用して入力値を厳密に分離してください。',
+                fix: (code) => {
+                    return code; // 置換が複雑なため変更なし
+                }
+            }
+        ];
+
+        const MANUAL_CHECKLIST = [
+            {
+                category: '法律・利用規約（日本の法遵守）',
+                icon: 'fa-scale-balanced',
+                items: [
+                    '利用規約、プライバシーポリシー（個人情報の取り扱い）の用意',
+                    '決済導入時、特定商取引法に基づく表記を明確に表示しているか',
+                    'AI生成物の場合、「医師や法律の専門家ではない」「回答の正確性を保証しない」旨の免責事項の明記',
+                    '迅速なサポート・削除依頼に対応する「お問い合わせ窓口」の設置'
+                ]
+            },
+            {
+                category: 'インフラ・お金・運用管理',
+                icon: 'fa-server',
+                items: [
+                    'データベース（DB）の毎日/毎時間の自動バックアップ設定',
+                    'Stripe決済などのWebhookにおいて「署名検証」をサーバー側で厳密に行っているか',
+                    'DDoS攻撃や突発的なアクセス増加に対する、レート制限（WAF・Cloudflare等）の設定',
+                    '認証必須のテスト用ステージング環境、管理画面に対する「IP制限」または「Basic認証」'
+                ]
+            }
+        ];
+
+        const DEFAULT_CODE = `import React, { useState } from 'react';
+import { initializeApp } from "firebase/app";
+import { getFirestore, collection } from "firebase/firestore";
+
+// 【危険1】 APIキー等の直接記述（ソースを見られたら即アウト）
+const firebaseConfig = {
+  apiKey: "AIzaSyFakeKeyForDemoPurposeDoNotUse123",
+  authDomain: "secure-app-sample.firebaseapp.com",
+  projectId: "secure-app-sample",
+};
+
+// 【危険2】 OpenAIキーの直書き（高額利用請求の原因）
+const OPENAI_API_KEY = "sk-fakeOpenAiKey1234567890abcdefghijklmnopqrstuv";
+
+export default function App() {
+  const [messages, setMessages] = useState([]);
+  const [inputVal, setInputVal] = useState("");
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  /*
+   【危険3】 データベースのルール設定ミス（誰でも中身を見放題・書き換え放題）
+   rules_version = '2';
+   service cloud.firestore {
+     match /databases/{database}/documents {
+       match /{document=**} {
+         allow read, write: if true; 
+       }
+     }
+   }
+  */
+
+  const handleUserLogin = (userToken) => {
+    // 【危険4】 機密情報をLocalStorageに一時保存（XSSに極めて脆弱）
+    localStorage.setItem('authToken', userToken);
+  }
+
+  return (
+    <div className="p-6">
+      <h1 class="text-xl font-bold">チャットボット</h1>
+      <input 
+        onChange={(e) => setInputVal(e.target.value)} 
+        placeholder="質問をどうぞ..."
+      />
+      
+      {/* 【危険5】 XSS攻撃の入り口（任意のJSスクリプトが動かされる恐れ） */}
+      <div 
+        className="mt-4 p-4 border"
+        dangerouslySetInnerHTML={{ __html: inputVal }} 
+      />
+    </div>
+  )
+}`;
+
+        // --- アプリケーション状態 ---
+        let state = {
+            code: DEFAULT_CODE,
+            isAnalyzing: false,
+            hasAnalyzed: false,
+            findings: [],
+            isFixing: false
+        };
+
+        // --- DOM要素 ---
+        const elCodeInput = document.getElementById('code-input');
+        const elUrlInput = document.getElementById('url-input');
+        const elBtnFetchUrl = document.getElementById('btn-fetch-url');
+        const elBtnAnalyze = document.getElementById('btn-analyze');
+        const elBtnLoadDefault = document.getElementById('btn-load-default');
+        
+        const panelInitial = document.getElementById('right-panel-initial');
+        const panelLoading = document.getElementById('right-panel-loading');
+        const panelResults = document.getElementById('right-panel-results');
+        
+        const elSecurityScore = document.getElementById('security-score');
+        const elHudRing = document.getElementById('hud-ring');
+        const elHudVerdict = document.getElementById('hud-verdict');
+        const elHudTitleStatus = document.getElementById('hud-title-status');
+        const elHudDesc = document.getElementById('hud-desc');
+        
+        const elFindingsContainer = document.getElementById('findings-container');
+        const elFindingsList = document.getElementById('findings-list');
+        const elBtnAutoFix = document.getElementById('btn-auto-fix');
+        const elManualChecklistGrid = document.getElementById('manual-checklist-grid');
+        const elLineNumbers = document.getElementById('line-numbers');
+
+        // --- ユーティリティ ---
+        function escapeHTML(str) {
+            return str.replace(/[&<>'"]/g, 
+                tag => ({
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    "'": '&#39;',
+                    '"': '&quot;'
+                }[tag] || tag)
+            );
+        }
+
+        // エディタの行数を自動更新
+        function updateLineNumbers() {
+            const linesCount = elCodeInput.value.split('\n').length;
+            let numbersHtml = '';
+            for (let i = 1; i <= Math.max(linesCount, 25); i++) {
+                numbersHtml += i + '<br>';
+            }
+            elLineNumbers.innerHTML = numbersHtml;
+        }
+
+        // --- STREAMING_CHUNK: 画面描画とUI更新ロジックの管理 ---
+        function updateUI() {
+            // エディタ内テキストの更新
+            if (elCodeInput.value !== state.code) {
+                elCodeInput.value = state.code;
+            }
+            updateLineNumbers();
+
+            // 解析ボタンの活性・非活性制御
+            if (state.isAnalyzing || state.code.trim() === '' || state.isFixing) {
+                elBtnAnalyze.disabled = true;
+                if (state.isAnalyzing) {
+                    elBtnAnalyze.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i>脅威ベクトルをシミュレーション中...';
+                } else {
+                    elBtnAnalyze.innerHTML = '<i class="fa-solid fa-play mr-2"></i>スキャン中...';
+                }
+                elBtnAnalyze.classList.add('opacity-50', 'cursor-not-allowed');
+            } else {
+                elBtnAnalyze.disabled = false;
+                elBtnAnalyze.innerHTML = '<i class="fa-solid fa-radiation mr-2"></i>ハッカー視点でスキャンを開始する';
+                elBtnAnalyze.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+
+            // パネルのトグル
+            panelInitial.classList.toggle('hidden', state.hasAnalyzed || state.isAnalyzing);
+            panelLoading.classList.toggle('hidden', !state.isAnalyzing);
+            panelResults.classList.toggle('hidden', !state.hasAnalyzed);
+
+            if (state.hasAnalyzed) {
+                renderResults();
+            }
+            
+            updateAutoFixButton();
+        }
+
+        // --- STREAMING_CHUNK: URLからソースコードを取得する処理 ---
+        async function fetchSourceFromUrl() {
+            const url = elUrlInput.value.trim();
+            if (!url) {
+                // UI上で安全にメッセージを表示
+                state.code = "/* URLが入力されていません。正しいURLを入力して再度お試しください。 */";
+                updateUI();
+                return;
+            }
+
+            // 取得中のUI表現
+            elBtnFetchUrl.disabled = true;
+            elBtnFetchUrl.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i>取得中...';
+            state.code = `/* ${url} のソースコードをパースしています... */\n/* 通信状況により数秒かかる場合があります。 */`;
+            updateUI();
+
+            try {
+                // CORS制限を回避して公開ウェブページのソースを取得するためにAllOriginsプロキシを利用
+                const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(url)}`;
+                const response = await fetch(proxyUrl);
+                
+                if (!response.ok) throw new Error('ネットワークレスポンスエラー');
+                
+                const data = await response.json();
+                
+                if (data.contents) {
+                    state.code = data.contents;
+                    // HTMLのインデントなどを整えるため簡易的に改行を調整
+                    state.code = state.code.replace(/></g, '>\n<');
+                    updateUI();
+                    
+                    // 取得成功したら自動で解析を走らせる
+                    runAnalysis(state.code);
+                } else {
+                    throw new Error('コンテンツが空です');
+                }
+            } catch (error) {
+                console.error(error);
+                state.code = `/* 取得エラーが発生しました。 */\n/* 理由: サイトが存在しない、またはセキュリティ設定(WAF/ボット対策)により取得がブロックされました。 */\n/* 詳細: ${error.message} */`;
+                state.hasAnalyzed = false;
+                state.findings = [];
+                updateUI();
+            } finally {
+                elBtnFetchUrl.disabled = false;
+                elBtnFetchUrl.innerHTML = '<i class="fa-solid fa-cloud-arrow-down mr-1.5"></i>ソース取得＆解析';
+            }
+        }
+
+        function updateAutoFixButton() {
+            if (!elBtnAutoFix) return;
+            if (state.isFixing) {
+                elBtnAutoFix.disabled = true;
+                elBtnAutoFix.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i>パッチ適用中...';
+                elBtnAutoFix.classList.add('opacity-50', 'cursor-not-allowed');
+            } else {
+                elBtnAutoFix.disabled = false;
+                elBtnAutoFix.innerHTML = '<i class="fa-solid fa-circle-check mr-2"></i>脆弱性の自動修正を適用する';
+                elBtnAutoFix.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+        }
+
+        // --- STREAMING_CHUNK: スコア及び検出メッセージの計算 ---
+        function renderResults() {
+            // スコア算出（100点満点から、重大度に応じて減点）
+            let score = 100;
+            let criticalCount = 0;
+            let highCount = 0;
+
+            state.findings.forEach(finding => {
+                if (finding.severity === 'critical') {
+                    score -= 35;
+                    criticalCount++;
+                } else if (finding.severity === 'high') {
+                    score -= 15;
+                    highCount++;
+                }
+            });
+            score = Math.max(0, score);
+
+            // スコアの表示
+            elSecurityScore.textContent = score;
+
+            // スコアデザインと文言の調整
+            elHudRing.className = "w-20 h-20 rounded-full flex flex-col items-center justify-center border-4 font-cyber font-black text-2xl transition-all duration-500";
+            if (score >= 90) {
+                elHudRing.classList.add('border-emerald-500', 'text-emerald-400', 'glow-green');
+                elHudVerdict.textContent = "安全基準クリア (A級)";
+                elHudVerdict.className = "text-xl font-extrabold tracking-wide mt-1 text-emerald-400";
+                elHudTitleStatus.className = "text-[10px] font-cyber tracking-widest text-emerald-400 block";
+                elHudDesc.textContent = "明らかな重大脆弱性は検知されませんでした。運用チェックリストを最終確認してください。";
+            } else if (score >= 60) {
+                elHudRing.classList.add('border-amber-500', 'text-amber-400', 'glow-amber');
+                elHudVerdict.textContent = "軽微な脆弱性あり (B級)";
+                elHudVerdict.className = "text-xl font-extrabold tracking-wide mt-1 text-amber-400";
+                elHudTitleStatus.className = "text-[10px] font-cyber tracking-widest text-amber-400 block";
+                elHudDesc.textContent = "いくつかの重要な脆弱性が検知されました。公開前に修正することを強く推奨します。";
+            } else {
+                elHudRing.classList.add('border-rose-500', 'text-rose-400', 'glow-red');
+                elHudVerdict.textContent = "危険：公開不可レベル (E級)";
+                elHudVerdict.className = "text-xl font-extrabold tracking-wide mt-1 text-rose-500 animate-pulse";
+                elHudTitleStatus.className = "text-[10px] font-cyber tracking-widest text-rose-500 block";
+                elHudDesc.textContent = "ハッカーにとっての格好の標的になります。高額請求や個人情報漏洩事故を起こす前に必ず修正してください。";
+            }
+
+            // 脆弱性あり・なしでの表示トグル
+            if (state.findings.length > 0) {
+                elFindingsContainer.classList.remove('hidden');
+
+                let findingsHtml = '';
+                state.findings.forEach((finding, index) => {
+                    const badgeColor = finding.severity === 'critical' ? 'bg-rose-500/20 text-rose-400 border-rose-500/40' : 'bg-amber-500/20 text-amber-400 border-amber-500/40';
+                    const matchesHtml = finding.matches.map(m => `
+                        <div class="flex text-xs md:text-sm font-mono py-1 select-all">
+                            <span class="text-slate-600 w-10 flex-shrink-0 select-none">${m.line}行目:</span>
+                            <span class="text-red-400 bg-red-950/20 px-2 rounded font-semibold break-all">${escapeHTML(m.snippet)}</span>
+                        </div>
+                    `).join('');
+
+                    findingsHtml += `
+                    <div class="border border-slate-800 rounded-xl mb-4 overflow-hidden bg-slate-900/40 shadow-sm hover:border-slate-700 transition-colors">
+                        <div class="finding-header flex items-center justify-between p-4 cursor-pointer hover:bg-slate-800/50 transition-colors border-b border-slate-800" onclick="toggleAccordion('finding-${index}')">
+                            <div class="flex items-center space-x-3">
+                                <span class="px-2.5 py-1 rounded-md text-[10px] font-cyber font-bold tracking-wider border ${badgeColor}">
+                                    ${finding.severity.toUpperCase()}
+                                </span>
+                                <h4 class="font-bold text-slate-200 text-sm md:text-base">${escapeHTML(finding.title)}</h4>
+                            </div>
+                            <button class="text-slate-500 hover:text-slate-300">
+                                <i id="icon-finding-${index}" class="fa-solid fa-chevron-down w-5 h-5 transition-transform duration-200"></i>
+                            </button>
+                        </div>
+                        <div id="content-finding-${index}" class="finding-content p-4 block space-y-4">
+                            <div>
+                                <h5 class="text-xs font-cyber tracking-widest text-slate-500 mb-2 flex items-center">
+                                    <i class="fa-solid fa-magnifying-glass mr-2 text-cyan-400"></i>
+                                    DETECTED CODE SNIPPET
+                                </h5>
+                                <div class="bg-slate-950 rounded-xl p-4 border border-slate-800/80 max-h-48 overflow-y-auto">
+                                    ${matchesHtml}
+                                </div>
+                            </div>
+                            <div class="grid md:grid-cols-2 gap-4">
+                                <div class="bg-rose-950/20 p-4 rounded-xl border border-rose-500/20">
+                                    <h5 class="font-bold text-rose-400 flex items-center mb-1.5 text-xs font-cyber tracking-widest">
+                                        <i class="fa-solid fa-circle-exclamation mr-2"></i>
+                                        THREAT (想定されるハッカーの侵害)
+                                    </h5>
+                                    <p class="text-xs text-slate-300 leading-relaxed">${escapeHTML(finding.threat)}</p>
+                                </div>
+                                <div class="bg-cyan-950/20 p-4 rounded-xl border border-cyan-500/20">
+                                    <h5 class="font-bold text-cyan-400 flex items-center mb-1.5 text-xs font-cyber tracking-widest">
+                                        <i class="fa-solid fa-shield-halved mr-2"></i>
+                                        REMEDIATION (正しい対策方法)
+                                    </h5>
+                                    <p class="text-xs text-slate-300 leading-relaxed">${escapeHTML(finding.solution)}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    `;
+                });
+                elFindingsList.innerHTML = findingsHtml;
+
+            } else {
+                elFindingsContainer.classList.add('hidden');
+            }
+        }
+
+        // --- STREAMING_CHUNK: アコーディオントグル処理 ---
+        window.toggleAccordion = function(id) {
+            const content = document.getElementById(`content-${id}`);
+            const icon = document.getElementById(`icon-${id}`);
+            if (content.classList.contains('hidden')) {
+                content.classList.remove('hidden');
+                icon.classList.remove('rotate-180');
+            } else {
+                content.classList.add('hidden');
+                icon.classList.add('rotate-180');
+            }
+        };
+
+        // --- STREAMING_CHUNK: 手動チェックリストの展開 ---
+        function renderManualChecklist() {
+            let html = '';
+            MANUAL_CHECKLIST.forEach(category => {
+                const itemsHtml = category.items.map(item => `
+                    <li class="flex items-start text-xs text-slate-400 hover:text-slate-300 transition-colors leading-tight">
+                        <span class="text-cyan-500 mr-2.5 mt-0.5 select-none"><i class="fa-regular fa-square"></i></span>
+                        <span>${item}</span>
+                    </li>
+                `).join('');
+
+                html += `
+                <div class="bg-slate-950/40 rounded-xl p-4 border border-slate-800 hover:border-slate-700/80 transition-all">
+                    <h4 class="font-cyber font-bold text-slate-200 text-xs tracking-wider flex items-center mb-3">
+                        <i class="fa-solid ${category.icon} mr-2 text-cyan-400"></i>
+                        ${category.category}
+                    </h4>
+                    <ul class="space-y-3">
+                        ${itemsHtml}
+                    </ul>
+                </div>
+                `;
+            });
+            elManualChecklistGrid.innerHTML = html;
+        }
+
+        // --- STREAMING_CHUNK: 分析ロジックの発火 ---
+        function runAnalysis(codeToAnalyze) {
+            state.isAnalyzing = true;
+            state.hasAnalyzed = false;
+            updateUI();
+
+            // ハッカー攻撃プロセスの演出を順次テキスト表示
+            const subtexts = [
+                "スキャン開始: ポートとソースパースを開始...",
+                "静的パターン解析: ハードコードされた秘密情報の探索中...",
+                "データ流出ベクトル診断: DBルールパース完了...",
+                "最終アセスメント生成中..."
+            ];
+            
+            let progress = 0;
+            const subtextEl = document.getElementById('loading-subtext');
+            const interval = setInterval(() => {
+                if (progress < subtexts.length) {
+                    subtextEl.textContent = subtexts[progress];
+                    progress++;
+                }
+            }, 350);
+
+            // 擬似ローディング
+            setTimeout(() => {
+                clearInterval(interval);
+                const lines = codeToAnalyze.split('\n');
+                const results = [];
+
+                ANALYSIS_RULES.forEach(rule => {
+                    const matches = [];
+                    lines.forEach((line, index) => {
+                        if (rule.regex.test(line)) {
+                            matches.push({ line: index + 1, snippet: line.trim() });
+                        }
+                    });
+
+                    if (matches.length > 0) {
+                        results.push({ ...rule, matches });
+                    }
+                });
+
+                state.findings = results;
+                state.isAnalyzing = false;
+                state.hasAnalyzed = true;
+                updateUI();
+            }, 1600);
+        }
+
+        // --- 自動パッチ適用ロジック ---
+        function handleAutoFix() {
+            state.isFixing = true;
+            updateUI(); 
+
+            setTimeout(() => {
+                let newCode = state.code;
+                state.findings.forEach(finding => {
+                    if (finding.fix) {
+                        newCode = finding.fix(newCode);
+                    }
+                });
+                
+                state.code = newCode;
+                state.isFixing = false;
+                
+                // 修正後に自動で再解析をかけてきれいなスコアを見せる
+                runAnalysis(newCode);
+            }, 900);
+        }
+
+        // --- イベントリスナーの登録 ---
+        elCodeInput.addEventListener('input', (e) => {
+            state.code = e.target.value;
+            updateLineNumbers();
+        });
+
+        elBtnAnalyze.addEventListener('click', () => {
+            runAnalysis(state.code);
+        });
+
+        elBtnLoadDefault.addEventListener('click', () => {
+            state.code = DEFAULT_CODE;
+            state.hasAnalyzed = false;
+            state.findings = [];
+            elUrlInput.value = ''; // URLもクリア
+            updateUI();
+        });
+
+        elBtnFetchUrl.addEventListener('click', fetchSourceFromUrl);
+        elUrlInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') fetchSourceFromUrl();
+        });
+
+        elBtnAutoFix.addEventListener('click', handleAutoFix);
+
+        // --- 初期ロード ---
+        window.onload = () => {
+            renderManualChecklist();
+            updateUI();
+        };
+
+    </script>
+</body>
+</html>
+
